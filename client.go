@@ -7,6 +7,7 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	stdjson "encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -27,6 +28,11 @@ const (
 	API_HOST_FIN API_HOST = "aktiva.meritaktiva.fi"
 	apiPath      string   = "api/"
 )
+
+// ErrTransport marks failures to complete a request/response exchange with Merit
+// (network, DNS, timeout, cancellation, truncated body). The outcome of the call
+// is unknown. Transport errors never contain the signed request URL.
+var ErrTransport = errors.New("merit transport error")
 
 type Client struct {
 	apiID      string
@@ -151,13 +157,18 @@ func (c *Client) send(ctx context.Context, path string, payload []byte) (int, []
 	}
 	resp, err := httpClient.Do(req)
 	if err != nil {
-		return 0, nil, nil, err
+		// *url.Error embeds the signed URL (ApiId, timestamp, signature); drop it.
+		var urlErr *url.Error
+		if errors.As(err, &urlErr) {
+			err = fmt.Errorf("%s: %w", urlErr.Op, urlErr.Err)
+		}
+		return 0, nil, nil, fmt.Errorf("%w: merit %s: %w", ErrTransport, path, err)
 	}
 	defer resp.Body.Close()
 
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return 0, nil, nil, err
+		return 0, nil, nil, fmt.Errorf("%w: merit %s: reading response: %w", ErrTransport, path, err)
 	}
 	c.logger.Sugar().Debugf("status=%d body=%s", resp.StatusCode, string(body))
 	return resp.StatusCode, body, resp.Header, nil
