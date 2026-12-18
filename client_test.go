@@ -13,11 +13,9 @@ func NewTestClient() *Client {
 	logger, _ := zap.NewDevelopment()
 	defer logger.Sync()
 
-	err := godotenv.Load()
-	if err != nil {
-		logger.Fatal("Failed to load .env file", zap.Error(err))
-		return nil
-	}
+	// A missing .env is fine: credentials may come from the environment, or be
+	// absent, in which case live tests skip.
+	_ = godotenv.Load()
 	apiID := os.Getenv("MERIT_API_ID")
 	apiKey := os.Getenv("MERIT_API_KEY")
 	client := NewClient(apiID, apiKey, API_HOST_EST, logger)
@@ -25,6 +23,13 @@ func NewTestClient() *Client {
 }
 
 var testClient = NewTestClient()
+
+func skipWithoutCredentials(t *testing.T) {
+	t.Helper()
+	if os.Getenv("MERIT_API_ID") == "" {
+		t.Skip("MERIT_API_ID not set; live Merit test skipped")
+	}
+}
 
 func TestSignature(t *testing.T) {
 	if testClient == nil {

@@ -7,6 +7,7 @@ import (
 )
 
 func TestInventoryMovements(t *testing.T) {
+	skipWithoutCredentials(t)
 	inventoryMovements, err := testClient.GetInventoryMovements(GetInventoryMovementsQuery{})
 	if err != nil {
 		t.Error(err)
@@ -21,6 +22,7 @@ func TestInventoryMovements(t *testing.T) {
 }
 
 func TestInventoryMovementsLastWeek(t *testing.T) {
+	skipWithoutCredentials(t)
 	inventoryMovements, err := testClient.GetInventoryMovements(GetInventoryMovementsQuery{
 		PeriodStart: time.Now().AddDate(0, 0, -21),
 		PeriodEnd:   time.Now(),

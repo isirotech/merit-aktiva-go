@@ -7,6 +7,7 @@ import (
 )
 
 func TestGetSalesoffers(t *testing.T) {
+	skipWithoutCredentials(t)
 	query := GetSalesOffersQuery{
 		PeriodStart: time.Now().AddDate(0, -1, 0),
 		PeriodEnd:   time.Now(),
