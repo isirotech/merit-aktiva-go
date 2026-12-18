@@ -202,3 +202,20 @@ func TestUpdateItem_RequestAndEndpoint(t *testing.T) {
 		t.Fatalf("UpdateItem returned error: %v", err)
 	}
 }
+
+func TestGetInvoiceDetails_PaidAndTotals(t *testing.T) {
+	client, _ := newTestClientWithServer(t, func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`{"Header":{"SIHId":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa","InvoiceNo":"ARV-0003","TotalSum":1240.50,"PaidAmount":1240.50,"Paid":true}}`))
+	})
+
+	details, err := client.GetInvoiceDetails(GetInvoiceDetailsQuery{ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"})
+	if err != nil {
+		t.Fatalf("GetInvoiceDetails returned error: %v", err)
+	}
+	if !details.Header.Paid {
+		t.Errorf("expected Paid=true")
+	}
+	if details.Header.TotalSum.String() != "1240.5" || details.Header.PaidAmount.String() != "1240.5" {
+		t.Errorf("unexpected totals: total=%s paid=%s", details.Header.TotalSum, details.Header.PaidAmount)
+	}
+}

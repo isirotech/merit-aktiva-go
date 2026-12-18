@@ -6,6 +6,7 @@ import (
 )
 
 func TestGetCustomers(t *testing.T) {
+	skipWithoutCredentials(t)
 	query := GetCustomersQuery{}
 	customers, err := testClient.GetCustomers(query)
 	if err != nil {

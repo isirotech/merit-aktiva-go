@@ -6,6 +6,7 @@ import (
 )
 
 func TestGetUnitsOfMeasure(t *testing.T) {
+	skipWithoutCredentials(t)
 	units, err := testClient.GetUnitsOfMeasure()
 	if err != nil {
 		t.Error(err)

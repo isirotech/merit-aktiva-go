@@ -6,6 +6,7 @@ import (
 )
 
 func TestGetTaxes(t *testing.T) {
+	skipWithoutCredentials(t)
 	taxes, err := testClient.GetTaxes(nil)
 	if err != nil {
 		t.Error(err)
@@ -20,6 +21,7 @@ func TestGetTaxes(t *testing.T) {
 }
 
 func TestGetTaxByCode(t *testing.T) {
+	skipWithoutCredentials(t)
 	query := Tax{
 		Name: "24% käibemaks",
 	}

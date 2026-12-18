@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/Microsoft/go-winio/pkg/guid"
+	"github.com/shopspring/decimal"
 )
 
 // GetInvoicesByNumberQuery is the request payload for v2/getinvoices2.
@@ -79,13 +80,16 @@ type GetInvoiceDetailsQuery struct {
 
 // InvoiceHeader contains header fields returned by v2/getinvoice.
 type InvoiceHeader struct {
-	SIHID        guid.GUID `json:"SIHId"`
-	InvoiceNo    string    `json:"InvoiceNo"`
-	DocumentDate string    `json:"DocumentDate"`
-	ProjectCode  string    `json:"ProjectCode"`
-	OfferID      guid.GUID `json:"OfferId"`
-	OfferNo      string    `json:"OfferNo"`
-	EInvSent     bool      `json:"EInvSent"`
+	SIHID        guid.GUID       `json:"SIHId"`
+	InvoiceNo    string          `json:"InvoiceNo"`
+	DocumentDate string          `json:"DocumentDate"`
+	ProjectCode  string          `json:"ProjectCode"`
+	OfferID      guid.GUID       `json:"OfferId"`
+	OfferNo      string          `json:"OfferNo"`
+	EInvSent     bool            `json:"EInvSent"`
+	TotalSum     decimal.Decimal `json:"TotalSum"`
+	PaidAmount   decimal.Decimal `json:"PaidAmount"`
+	Paid         bool            `json:"Paid"`
 }
 
 // InvoiceDimensionAllocation contains line-level dimension allocation values.
