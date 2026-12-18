@@ -94,6 +94,18 @@ func (e *APIError) Error() string {
 	return fmt.Sprintf("merit %s: status code %d: %s", e.Endpoint, e.StatusCode, body)
 }
 
+// Message returns Merit's human-readable reason: the "Message" field of a JSON
+// error body such as {"Message":"..."}, or the raw body when there is none.
+func (e *APIError) Message() string {
+	var parsed struct {
+		Message string `json:"Message"`
+	}
+	if err := stdjson.Unmarshal([]byte(e.Body), &parsed); err == nil && parsed.Message != "" {
+		return parsed.Message
+	}
+	return e.Body
+}
+
 const (
 	maxRateLimitRetries = 3
 	defaultRetryAfter   = time.Second

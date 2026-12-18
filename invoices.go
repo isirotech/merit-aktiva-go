@@ -128,28 +128,26 @@ type SendInvoiceAsEInvQuery struct {
 
 // SendInvoiceAsEInv sends a sales invoice as an e-invoice via Merit Aktiva.
 // Returns (true, nil) on success, including when Merit sends without operator routing ("api-noeinv").
-// Returns (true, nil) when the invoice was already sent as an e-invoice (idempotent, HTTP 400).
+// Any non-200 answer is returned as *APIError; Merit's reason is in APIError.Message().
+// A 400 is NOT proof that the invoice was sent: Merit uses it both for "already sent"
+// and for refusals such as "Vastaspoolel puudub e-arve võimekus." (receiver has no
+// e-invoice capability). Callers needing idempotency must re-read the invoice (EInvSent).
 // Returns (false, err) on transport or unexpected response errors.
 func (c *Client) SendInvoiceAsEInv(query SendInvoiceAsEInvQuery) (bool, error) {
 	status, raw, err := c.postRaw(epSendInvoiceAsEInv, query)
 	if err != nil {
 		return false, err
 	}
-	switch status {
-	case 200:
-		switch strings.TrimSpace(string(raw)) {
-		case "OK", "api-noeinv":
-			// "api-noeinv" means Merit sent the e-invoice without operator routing —
-			// the invoice is in the desired sent state.
-			return true, nil
-		default:
-			return false, fmt.Errorf("unexpected response from sendinvoiceaseinv: %q", strings.TrimSpace(string(raw)))
-		}
-	case 400:
-		// Merit returns 400 when the invoice has already been sent as an e-invoice.
-		// Treat as idempotent success — the invoice is in the desired sent state.
+	body := strings.TrimSpace(string(raw))
+	if status != 200 {
+		return false, &APIError{Endpoint: string(epSendInvoiceAsEInv), StatusCode: status, Body: body}
+	}
+	switch body {
+	case "OK", "api-noeinv":
+		// "api-noeinv" means Merit sent the e-invoice without operator routing —
+		// the invoice is in the desired sent state.
 		return true, nil
 	default:
-		return false, fmt.Errorf("API returned status %d: %s", status, strings.TrimSpace(string(raw)))
+		return false, fmt.Errorf("unexpected response from sendinvoiceaseinv: %q", body)
 	}
 }
