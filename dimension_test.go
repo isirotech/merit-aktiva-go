@@ -8,6 +8,7 @@ import (
 )
 
 func TestGetDimensions(t *testing.T) {
+	skipWithoutCredentials(t)
 	dimensions, err := testClient.GetDimensions(Dimension{})
 	if err != nil {
 		t.Error(err)
@@ -22,6 +23,7 @@ func TestGetDimensions(t *testing.T) {
 }
 
 func TestGetDimensionsByID(t *testing.T) {
+	skipWithoutCredentials(t)
 	g, _ := guid.FromString("")
 	dimensions, err := testClient.GetDimensions(Dimension{
 		ID: g,
@@ -39,6 +41,7 @@ func TestGetDimensionsByID(t *testing.T) {
 }
 
 func TestGetDimensionsByCode(t *testing.T) {
+	skipWithoutCredentials(t)
 	dimensions, err := testClient.GetDimensions(Dimension{
 		DimName: "Projekt",
 		Code:    "RH233303",

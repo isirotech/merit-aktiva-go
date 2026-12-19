@@ -6,6 +6,7 @@ import (
 )
 
 func TestGetItems(t *testing.T) {
+	skipWithoutCredentials(t)
 
 	items, err := testClient.GetItems(GetItemsQuery{})
 	if err != nil {
@@ -21,6 +22,7 @@ func TestGetItems(t *testing.T) {
 }
 
 func TestGetItemsByCode(t *testing.T) {
+	skipWithoutCredentials(t)
 	items, err := testClient.GetItems(GetItemsQuery{
 		Code: "22% Kaup",
 	})
